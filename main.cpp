@@ -1,4 +1,7 @@
 #include <iostream>
+#include <queue>
+#include <stack>
+#include <vector>
 #include "Task.h"
 using namespace std;
 
