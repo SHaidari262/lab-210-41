@@ -88,7 +88,7 @@ void removeTask(Node*& head, int id) {
 
     cout << "Task not found." << endl;
 }
-int main() {
+
 
   void markCompleted(Node* head, int id) {
     Node* current = head;
@@ -170,6 +170,8 @@ void undoTask(Node*& head) {
         }
     }
 }  
+
+ int main() {
     Node* head = nullptr;
 
     // Load student tasks
@@ -220,9 +222,9 @@ do {
     cout << "1. Display all tasks" << endl;
     cout << "2. Add task" << endl;
     cout << "3. Remove task" << endl;
-    cout << "4. Mark completed (coming soon)" << endl;
-    cout << "5. Next urgent task (coming soon)" << endl;
-    cout << "6. Undo (coming soon)" << endl;
+    cout << "4. Mark completed" << endl;
+    cout << "5. Next urgent task" << endl;
+    cout << "6. Undo" << endl;
     cout << "7. Search task (coming soon)" << endl;
     cout << "8. Edit task (coming soon)" << endl;
     cout << "9. Exit" << endl;
@@ -278,13 +280,27 @@ do {
             break;
         }
 
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-            cout << "Coming soon!" << endl;
-            break;
+       case 4: {
+    int id;
+    cout << "Enter task ID: ";
+    if (cin >> id) {
+        markCompleted(head, id);
+    }
+    break;
+}
+
+case 5:
+    nextUrgentTask(head);
+    break;
+
+case 6:
+    undoTask(head);
+    break;
+
+case 7:
+case 8:
+    cout << "Coming soon!" << endl;
+    break;
 
         case 9:
             cout << "Goodbye!" << endl;
