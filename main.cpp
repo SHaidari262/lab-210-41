@@ -10,6 +10,23 @@ struct Node {
     Node* next;
 };
 
+struct undoaction {
+    Task task;
+    bool removed;
+};
+
+stack<undoaction> undoStack;
+
+struct comparetasks {
+    bool operator()(Task* a, Task* b) {
+        if (a->getPriority() == b->getPriority()) {
+            return a->getDueDate() > b->getDueDate();
+        }
+
+        return a->getPriority() < b->getPriority();
+    }
+};
+
 void addTask(Node*& head, Task* task) {
     Node* newNode = new Node();
     newNode->task = task;
@@ -56,6 +73,8 @@ void removeTask(Node*& head, int id) {
                 previous->next = current->next;
             }
 
+            undoStack.push({*current->task, true});
+
             delete current->task;
             delete current;
 
@@ -70,6 +89,87 @@ void removeTask(Node*& head, int id) {
     cout << "Task not found." << endl;
 }
 int main() {
+
+  void markCompleted(Node* head, int id) {
+    Node* current = head;
+
+    while (current != nullptr) {
+        if (current->task->getId() == id) {
+            if (current->task->isCompleted()) {
+                cout << "Task already completed." << endl;
+                return;
+            }
+
+            undoStack.push({*current->task, false});
+            current->task->setCompleted(true);
+
+            cout << "Task marked as completed." << endl;
+            return;
+        }
+
+        current = current->next;
+    }
+
+    cout << "Task not found." << endl;
+}
+
+void nextUrgentTask(Node* head) {
+    priority_queue<Task*, vector<Task*>, comparetasks> tasks;
+
+    Node* current = head;
+
+    while (current != nullptr) {
+        if (!current->task->isCompleted()) {
+            tasks.push(current->task);
+        }
+
+        current = current->next;
+    }
+
+    if (tasks.empty()) {
+        cout << "No remaining tasks." << endl;
+        return;
+    }
+
+    Task* next = tasks.top();
+
+    cout << "Next urgent task:" << endl;
+    cout << "Task ID: " << next->getId() << endl;
+    cout << "Title: " << next->getTitle() << endl;
+    cout << "Course: " << next->getCourse() << endl;
+    cout << "Priority: " << next->getPriority() << endl;
+    cout << "Due Date: " << next->getDueDate() << endl;
+}
+
+void undoTask(Node*& head) {
+    if (undoStack.empty()) {
+        cout << "Nothing to undo." << endl;
+        return;
+    }
+
+    undoaction last = undoStack.top();
+    undoStack.pop();
+
+    if (last.removed) {
+        addTask(head, new Task(last.task));
+        cout << "Deleted task restored." << endl;
+    } else {
+        Node* current = head;
+
+        while (current != nullptr) {
+            if (current->task->getId() == last.task.getId()) {
+                current->task->setCompleted(
+                    last.task.isCompleted()
+                );
+
+                cout << "Completion undone." << endl;
+                return;
+            }
+
+            current = current->next;
+        }
+    }
+}  
     Node* head = nullptr;
 
     // Load student tasks
